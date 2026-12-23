@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kalimera — learn Greek</title>
-<meta name="claude:search" content="A Modern Greek learning app in the style of Duolingo, built from a zero-to-fluent course. You work through short lessons on the alphabet, greetings, nouns, the verb to be, numbers and family, with multiple choice, listening, typing on a Greek keypad, sentence building and matching. Words you learn come back in spaced-repetition reviews, and grammar and culture notes sit beside each lesson. Aegean blue and white with island houses.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&display=swap">
 <style>
@@ -541,7 +540,6 @@ document.addEventListener('keydown',e=>{if(!R||LS.hidden||!sheet.hidden)return;c
   if(!R.lock&&q&&q.t==='choice'&&/^[1-9]$/.test(e.key)&&document.activeElement.tagName!=='INPUT'){const b=QB.querySelector(`[data-opt="${+e.key-1}"]`);b&&b.click()}
 });
 
-window.__K={UNITS,LESSONS,buildLesson,buildReview,ITEMS,canon,soft,num,get R(){return R},get S(){return S}};
 render();
 }
 </script>
