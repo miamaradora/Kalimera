@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalimera — learn Greek</title>
+<meta name="claude:search" content="A Modern Greek learning app in the style of Duolingo, built from a zero-to-fluent course. You work through short lessons on the alphabet, greetings, nouns, the verb to be, numbers and family, with multiple choice, listening, typing on a Greek keypad, sentence building and matching. Words you learn come back in spaced-repetition reviews, and grammar and culture notes sit beside each lesson. Aegean blue and white with island houses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1020);--ink:light-dark(#0c1630,#e9eefb);--mut:light-dark(#5a6684,#9aa6c4);--line:light-dark(#e1e7f2,#1f2a46);--card:light-dark(#f3f6fc,#121b32);--blue:light-dark(#0b5fd6,#4b8dff);--deep:light-dark(#0a4fb8,#0c2560);--pink:light-dark(#d6336c,#ff6b9b);--ok:light-dark(#11804a,#45d488);--okbg:light-dark(#e2f6ea,#0e2a1c);--bad:light-dark(#c42d39,#ff7480);--badbg:light-dark(#fde8ea,#2f1318)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Commissioner,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.1;margin:0}button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.btn{border:0;border-radius:14px;padding:12px 18px;min-height:46px;font-weight:700;background:var(--blue);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--blue),#000 30%)}
+.btn:active{transform:translateY(2px);box-shadow:none}.btn:disabled{background:var(--line);color:var(--mut);box-shadow:none;cursor:default}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line)}.btn.big{width:100%;font-size:17px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+[lang=el]{font-feature-settings:"kern"}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:8px;height:52px}
+.brand{font-weight:800;font-size:19px;margin-right:auto;letter-spacing:.2px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;background:rgb(255 255 255/.14);padding:5px 10px;border-radius:99px}
+.chip svg{width:16px;height:16px}
+</style>
+<header class="top"><div class="wrap">
+  <span class="brand">Kalimera</span>
+  <span class="chip" title="Day streak"><svg viewBox="0 0 24 24" fill="#ffb648"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 13c0-2 1-3.5 2-4.5.3 2 1.3 3 2.3 3C10.5 8 11 5 12 2z"/></svg><span id="streak">0</span></span>
+  <span class="chip" title="XP today"><svg viewBox="0 0 24 24" fill="#7fd0ff"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span id="xptoday">0</span></span>
+</div></header>
+
+<style>
+#view{padding-top:0}
+.hero{background:var(--deep);color:#fff;margin:0 -16px;padding:18px 16px 0;display:grid;gap:14px}
+.hero h1{font-size:clamp(32px,8vw,46px);font-weight:800}
+.hero p{margin:4px 0 0;opacity:.85}
+.goal{background:rgb(255 255 255/.14);border-radius:12px;height:12px;overflow:hidden}.goal i{display:block;height:100%;background:#ffd34d;border-radius:12px;transition:width .4s}
+.goalrow{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:6px}
+.hero .acts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.hero .btn{background:#fff;color:var(--deep);box-shadow:0 3px 0 rgb(0 0 0/.25)}
+.hero .btn.rev{background:var(--pink);color:#fff}
+.hero svg.isle{width:100%;height:auto;display:block;margin-top:4px}
+.unit{margin-top:26px}
+.uhead{background:var(--blue);color:#fff;border-radius:18px;padding:14px 16px}
+.uhead small{font-weight:700;opacity:.85;font-size:13px}.uhead h2{font-size:21px;margin-top:2px}
+.path{list-style:none;margin:8px 0 0;padding:0}
+.path li{position:relative;padding-left:62px}
+.path li::before{content:"";position:absolute;left:25px;top:0;bottom:0;width:4px;background:var(--line)}
+.path li:first-child::before{top:30px}.path li:last-child::before{bottom:calc(100% - 30px)}
+.les{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:10px 0;min-height:60px}
+.node{position:absolute;left:4px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--bg);border:3px solid var(--line);color:var(--mut);z-index:1}
+.done .node{background:var(--blue);border-color:var(--blue);color:#fff}
+.next .node{border-color:var(--pink);color:var(--pink);box-shadow:0 0 0 5px color-mix(in srgb,var(--pink),transparent 80%)}
+.les b{display:block;font-size:16px}.les span{font-size:13px;color:var(--mut)}
+.stars{color:#f2b100;letter-spacing:1px;font-size:13px}
+.culture{margin-top:10px;background:var(--card);border-radius:16px;padding:14px 16px;border-left:5px solid var(--pink)}
+.culture summary{font-weight:700;cursor:pointer;list-style:none}.culture summary::-webkit-details-marker{display:none}
+.culture summary small{display:block;color:var(--pink);font-size:12px;font-weight:700}
+.culture p{margin:8px 0 0}
+.road{margin-top:30px}.road h3{font-size:15px;color:var(--mut);margin:18px 0 6px}
+.road ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.road li{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:15px}
+.road li b{color:var(--ink);font-weight:700;width:2.2em;flex:none}
+.road li.soon{border-style:solid;border-color:var(--pink);color:var(--ink)}
+.road li em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--pink)}
+.sec{margin-top:22px}.sec h2{font-size:26px;margin-bottom:10px}
+.panel{background:var(--card);border-radius:16px;padding:16px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border-radius:16px;padding:14px}.stat b{display:block;font-size:30px;font-weight:800;color:var(--blue);line-height:1.1}.stat span{font-size:13px;color:var(--mut)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:8px}
+.week div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--mut)}
+.week i{display:block;width:100%;background:var(--blue);border-radius:6px 6px 2px 2px;min-height:3px}
+.week .t i{background:var(--pink)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{border:2px solid var(--line);background:none;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:700}
+.seg button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+textarea,input[type=search]{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.words{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.words li{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:10px;align-items:center;padding:10px 12px;background:var(--card);border-radius:12px}
+.words button{border:0;background:none;text-align:left;padding:0}
+.words b{font-size:17px}.words span{display:block;font-size:13px;color:var(--mut)}
+.str{height:8px;background:var(--line);border-radius:8px;overflow:hidden}.str i{display:block;height:100%;background:var(--blue)}
+.notes details{background:var(--card);border-radius:14px;padding:12px 16px;margin-top:8px}
+.notes summary{font-weight:700;cursor:pointer}.notes table{border-collapse:collapse;margin:8px 0;font-size:15px}
+.notes td,.notes th{border-bottom:1px solid var(--line);padding:4px 12px 4px 0;text-align:left}
+.empty{color:var(--mut);text-align:center;padding:24px 8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.small{font-size:13px;color:var(--mut)}
+</style>
+<main id="view" class="wrap"></main>
+
+<style>
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--bg);border-top:2px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;max-width:160px;border:0;background:none;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--mut);position:relative;min-height:60px}
+.tabs svg{width:26px;height:26px}
+.tabs button[aria-current=page]{color:var(--blue)}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--pink);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;line-height:18px}
+</style>
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <button data-tab="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6-9 6z"/><path d="M7 12.5V17c3 2 7 2 10 0v-4.5"/></svg>Learn</button>
+  <button data-tab="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/></svg>Review<span class="badge" id="due" hidden></span></button>
+  <button data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Notes</button>
+  <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Progress</button>
+</nav>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:rgb(5 10 25/.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .box{background:var(--bg);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet h2{font-size:26px;margin-bottom:6px}.sheet .box>small{color:var(--pink);font-weight:700}
+.sheet .note{color:var(--ink)}.sheet .note p{margin:8px 0}
+.sheet .row{margin-top:14px}.sheet .row .btn{flex:1}
+</style>
+<div id="sheet" class="sheet" hidden><div class="box" id="sheetbox" role="dialog" aria-modal="true"></div></div>
+
+<style>
+#lesson{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column}
+#lesson[hidden]{display:none}
+.lt{display:flex;align-items:center;gap:12px;max-width:640px;width:100%;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 8px}
+.x{border:0;background:none;width:44px;height:44px;font-size:28px;color:var(--mut);flex:none}
+.bar{flex:1;height:14px;background:var(--line);border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:10px;transition:width .3s}
+.qb{flex:1;overflow:auto;max-width:640px;width:100%;margin:0 auto;padding:12px 16px 20px}
+.qlabel{font-weight:800;font-size:21px;margin:8px 0 14px}
+.big{display:flex;align-items:center;gap:12px;font-size:clamp(28px,8vw,40px);font-weight:700;line-height:1.15;margin-bottom:22px;flex-wrap:wrap}
+.big.en{font-size:24px;font-weight:600}
+.say{border:0;width:52px;height:52px;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 3px 0 color-mix(in srgb,var(--blue),#000 30%)}
+.say svg{width:28px;height:28px}.say.sm{width:40px;height:40px;border-radius:12px}.say.sm svg{width:22px}
+.say.slow{background:var(--card);color:var(--blue);box-shadow:0 3px 0 var(--line)}
+.listen{display:flex;gap:14px;justify-content:center;margin:18px 0 28px}.listen .say{width:96px;height:96px;border-radius:24px}.listen .say svg{width:48px;height:48px}.listen .say.slow{width:64px;height:64px;align-self:end}
+.passage{background:var(--card);border-radius:14px;padding:14px;margin-bottom:16px;font-size:17px;white-space:pre-line}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:12px 14px;min-height:56px;font-size:18px;font-weight:600;box-shadow:0 3px 0 var(--line)}
+.opt kbd{font:700 12px/1 inherit;color:var(--mut);border:2px solid var(--line);border-radius:7px;padding:4px 7px;flex:none}
+.opt[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue),transparent 90%);box-shadow:0 3px 0 var(--blue)}
+.opt.good{border-color:var(--ok);background:var(--okbg);box-shadow:0 3px 0 var(--ok)}.opt.wrong{border-color:var(--bad);background:var(--badbg);box-shadow:0 3px 0 var(--bad)}
+.opt:disabled{cursor:default;color:inherit}
+.tin{width:100%;font:600 20px/1.3 Commissioner,system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}
+.kbtog{margin-top:10px;border:2px solid var(--line);background:none;border-radius:12px;padding:8px 12px;font-weight:700;min-height:44px}
+.kb{display:grid;gap:6px;margin-top:12px}.kb div{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1;max-width:44px;min-height:46px;border:0;border-radius:9px;background:var(--card);box-shadow:0 2px 0 var(--line);font-size:19px;font-weight:600;padding:0}
+.kb button.w{max-width:90px;font-size:14px;font-weight:700}
+.line{min-height:62px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:6px 0 10px;margin-bottom:18px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tok{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;min-height:46px;font-size:18px;font-weight:600;box-shadow:0 3px 0 var(--line)}
+.tok.gone{visibility:hidden}
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.match .opt{justify-content:center;text-align:center;font-size:16px;min-height:60px}
+.match .opt.used{opacity:.25;box-shadow:none}
+.match .opt.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.lf{max-width:640px;width:100%;margin:0 auto;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:2px solid var(--line)}
+.fb{border-top:0;padding-top:16px}.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fbwrap{max-width:640px;margin:0 auto}
+.fb h3{font-size:21px;display:flex;align-items:center;gap:8px}.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+.fb p{margin:6px 0 12px}.fb .ans{font-weight:700;font-size:18px}
+.fb.ok .btn{background:var(--ok);box-shadow:0 3px 0 color-mix(in srgb,var(--ok),#000 30%)}.fb.bad .btn{background:var(--bad);box-shadow:0 3px 0 color-mix(in srgb,var(--bad),#000 30%)}
+.skip{border:0;background:none;color:var(--mut);font-weight:700;text-decoration:underline;padding:10px;display:block;margin:0 auto}
+.res{text-align:center;padding-top:30px}.res h2{font-size:34px}
+.res .stats{margin:22px 0}.res .bigstars{font-size:46px;color:#f2b100;letter-spacing:6px}
+.mist{text-align:left;list-style:none;padding:0;display:grid;gap:6px}.mist li{background:var(--card);border-radius:12px;padding:10px 12px}
+.mist b{display:block}
+</style>
+<section id="lesson" hidden aria-label="Lesson">
+  <div class="lt"><button class="x" id="quit" aria-label="Quit lesson">×</button><div class="bar"><i id="prog"></i></div></div>
+  <div class="qb" id="qb"></div>
+  <div class="lf" id="lf"><button class="btn big" id="chk" disabled>Check</button></div>
+</section>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const dayOff=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+const ICON_SAY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const ICON_SLOW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h13a5 5 0 0 0-5-7c-3 0-5 2.5-5 5"/><circle cx="11" cy="14" r="2"/><path d="M16 17c2 0 3-1 3.5-3l1.5-1"/></svg>';
+
+/* ---------- answer checking ---------- */
+const PUNCT=/[.,;;!?·…"«»'’()\-–—:]/g;
+const ALTW={'επτά':'εφτά','οκτώ':'οχτώ','εννέα':'εννιά','επτα':'εφτα','οκτω':'οχτω','εννεα':'εννια'};
+const stripAcc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC');
+const soft=s=>s.toLowerCase().normalize('NFC').replace(/ς/g,'σ').replace(PUNCT,' ').replace(/\s+/g,' ').trim().replace(/δερφ/g,'δελφ').split(' ').map(w=>ALTW[w]||w).join(' ');
+const canon=s=>soft(stripAcc(s));
+
+/* ---------- speech ---------- */
+let VOICE=null;
+const loadVoice=()=>{try{const vs=speechSynthesis.getVoices();VOICE=vs.find(v=>/^el(-|_|$)/i.test(v.lang))||null}catch(e){VOICE=null}};
+try{loadVoice();speechSynthesis.onvoiceschanged=()=>{loadVoice();if(cur==='me')render()}}catch(e){}
+function say(t,slow){try{if(!t||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/…/g,''));u.lang='el-GR';if(VOICE)u.voice=VOICE;u.rate=slow?.6:.92;speechSynthesis.speak(u)}catch(e){}}
+const canListen=()=>!!VOICE&&Date.now()>(S.noListen||0);
+
+/* ---------- course data ---------- */
+let KEYN=0;
+const V=(g,a,p,e,x={})=>({g,a,p,e,key:x.key||(a?a+' ':'')+g,...x});
+const lab=it=>(it.a?it.a+' ':'')+it.g;
+const LET=(up,lo,name,np,snd)=>V(up+' '+lo,'',np,snd,{kind:'letter',say:name,name,noType:1,key:'letter '+lo});
+
+const L1=[LET('Α','α','άλφα','AL-fa','a (father)'),LET('Β','β','βήτα','VEE-ta','v (vine)'),LET('Γ','γ','γάμμα','GHA-ma','gh / y (yes)'),LET('Δ','δ','δέλτα','DHEL-ta','th (this)'),LET('Ε','ε','έψιλον','E-psee-lon','e (bed)'),LET('Ζ','ζ','ζήτα','ZEE-ta','z (zoo)'),LET('Η','η','ήτα','EE-ta','ee (feet)'),LET('Θ','θ','θήτα','THEE-ta','th (think)'),LET('Ι','ι','γιώτα','YO-ta','ee (feet)'),LET('Κ','κ','κάπα','KA-pa','k (sky)'),LET('Λ','λ','λάμδα','LAM-dha','l (lamp)'),LET('Μ','μ','μι','MEE','m (mother)')];
+const L2=[LET('Ν','ν','νι','NEE','n (no)'),LET('Ξ','ξ','ξι','KSEE','ks (box)'),LET('Ο','ο','όμικρον','O-mee-kron','o (more)'),LET('Π','π','πι','PEE','p (spin)'),LET('Ρ','ρ','ρο','RO','r (rolled)'),LET('Σ','σ ς','σίγμα','SEEGH-ma','s (sun)'),LET('Τ','τ','ταυ','TAF','t (star)'),LET('Υ','υ','ύψιλον','EE-psee-lon','ee (feet)'),LET('Φ','φ','φι','FEE','f (fun)'),LET('Χ','χ','χι','HEE','kh (loch)'),LET('Ψ','ψ','ψι','PSEE','ps (lapse)'),LET('Ω','ω','ωμέγα','o-ME-gha','o (more)')];
+const CB=(g,snd,ex,p)=>V(g,'',p,snd,{kind:'letter',say:ex,ex,noType:1,key:'combo '+g});
+const COMBOS=[CB('ου','oo (food)','ούζο','OO-zo'),CB('αι','e (bed)','και','ke'),CB('ει','ee (feet)','είναι','EE-ne'),CB('οι','ee (feet)','οικογένεια','ee-ko-YE-nya'),CB('αυ','av / af','αυτό','af-TO'),CB('ευ','ev / ef','ευχαριστώ','ef-kha-ree-STO'),CB('μπ','b / mb','μπάνιο','BA-nyo'),CB('ντ','d / nd','ντομάτα','do-MA-ta'),CB('γκ','g / ng','γκάζι','GA-zee'),CB('τσ','ts','τσάι','TSA-ee'),CB('τζ','dz','τζάκι','DZA-kee')];
+const READ=[V('καφές','ο','ka-FES','coffee'),V('ταξί','το','ta-KSEE','taxi'),V('μουσική','η','moo-see-KEE','music'),V('θέατρο','το','THE-a-tro','theatre'),V('φιλοσοφία','η','fee-lo-so-FEE-a','philosophy'),V('τηλέφωνο','το','tee-LE-fo-no','telephone'),V('δημοκρατία','η','dhee-mo-kra-TEE-a','democracy'),V('σχολείο','το','skho-LEE-o','school')];
+const GREET=[V('Γεια σου','','YA soo','hi / bye (informal)'),V('Γεια σας','','YA sas','hello (formal or plural)'),V('Καλημέρα','','ka-lee-ME-ra','good morning'),V('Καλησπέρα','','ka-lee-SPE-ra','good evening'),V('Καληνύχτα','','ka-lee-NEEKH-ta','good night'),V('Αντίο','','a-DEE-o','goodbye'),V('Τα λέμε','','ta LE-me','see you'),V('Ευχαριστώ','','ef-kha-ree-STO','thank you'),V('Παρακαλώ','','pa-ra-ka-LO','please / you\'re welcome'),V('Συγγνώμη','','see-GHNO-mee','sorry / excuse me'),V('Ναι','','ne','yes'),V('Όχι','','O-hee','no'),V('Ίσως','','EE-sos','maybe'),V('Με λένε…','','me LE-ne','my name is…'),V('Χάρηκα','','KHA-ree-ka','nice to meet you'),V('Τι κάνεις;','','tee KA-nees','how are you?'),V('Καλά, εσύ;','','ka-LA, e-SEE','fine, and you?'),V('Δεν καταλαβαίνω','','dhen ka-ta-la-VE-no','I don\'t understand'),V('Μιλάς αγγλικά;','','mee-LAS an-glee-KA','do you speak English?')];
+const NOUNS=[V('φίλος','ο','FEE-los','friend (m)'),V('φίλη','η','FEE-lee','friend (f)'),V('άντρας','ο','AN-dras','man'),V('γυναίκα','η','yee-NE-ka','woman'),V('παιδί','το','pe-DHEE','child'),V('κορίτσι','το','ko-REE-tsee','girl'),V('αγόρι','το','a-GHO-ree','boy'),V('μητέρα','η','mee-TE-ra','mother'),V('πατέρας','ο','pa-TE-ras','father'),V('σπίτι','το','SPEE-tee','house, home'),V('πόλη','η','PO-lee','city'),V('δρόμος','ο','DHRO-mos','street'),V('νερό','το','ne-RO','water'),V('ψωμί','το','pso-MEE','bread'),V('θάλασσα','η','THA-la-sa','sea'),V('βιβλίο','το','vee-VLEE-o','book'),V('ώρα','η','O-ra','hour, time'),V('μέρα','η','ME-ra','day')];
+const SOFT=[V('γάτα','η','GHA-ta','cat'),V('γιατρός','ο','ya-TROS','doctor'),V('χώρα','η','KHO-ra','country'),V('χέρι','το','HE-ree','hand'),V('άνθρωπος','ο','AN-thro-pos','person'),V('οικογένεια','η','ee-ko-YE-nya','family'),V('εκατό','','e-ka-TO','hundred',{kind:'num'})];
+const FAM=[V('γιος','ο','YOS','son'),V('κόρη','η','KO-ree','daughter'),V('αδελφός','ο','a-dhel-FOS','brother',{alt:['αδερφός']}),V('αδελφή','η','a-dhel-FEE','sister',{alt:['αδερφή']}),V('αδέλφια','τα','a-DHEL-fya','siblings',{alt:['αδέρφια']}),V('παππούς','ο','pa-POOS','grandfather'),V('γιαγιά','η','ya-YA','grandmother'),V('θείος','ο','THEE-os','uncle'),V('θεία','η','THEE-a','aunt'),V('ξάδελφος','ο','KSA-dhel-fos','cousin (m)'),V('ξαδέλφη','η','ksa-DHEL-fee','cousin (f)'),V('σύζυγος','ο','SEE-zee-ghos','spouse'),V('εγγόνι','το','e-NGO-nee','grandchild')];
+const NUMW=['μηδέν','ένα','δύο','τρία','τέσσερα','πέντε','έξι','εφτά','οχτώ','εννιά'];
+const TEEN={10:'δέκα',11:'έντεκα',12:'δώδεκα',13:'δεκατρία',14:'δεκατέσσερα',15:'δεκαπέντε',16:'δεκαέξι',17:'δεκαεφτά',18:'δεκαοχτώ',19:'δεκαεννιά'};
+const TENS=['','','είκοσι','τριάντα','σαράντα','πενήντα','εξήντα','εβδομήντα','ογδόντα','ενενήντα'];
+const num=n=>n===100?'εκατό':n<10?NUMW[n]:n<20?TEEN[n]:TENS[n/10|0]+(n%10?' '+NUMW[n%10]:'');
+const NP=['mee-DHEN','E-na','DHEE-o','TREE-a','TE-se-ra','PEN-de','E-ksee','ef-TA','okh-TO','e-NYA','DHE-ka','EN-de-ka','DHO-dhe-ka','dhe-ka-TREE-a','dhe-ka-TE-se-ra','dhe-ka-PEN-de','dhe-ka-E-ksee','dhe-ka-ef-TA','dhe-ka-okh-TO','dhe-ka-e-NYA','EE-ko-see'];
+const NUM20=NP.map((p,n)=>V(num(n),'',p,String(n),{kind:'num',key:'num '+n,alt:n===7?['επτά']:n===8?['οκτώ']:n===9?['εννέα']:[]}));
+const TP={30:'tree-AN-da',40:'sa-RAN-da',50:'pe-NEEN-da',60:'e-KSEEN-da',70:'ev-dho-MEEN-da',80:'ogh-DHON-da',90:'e-ne-NEEN-da',100:'e-ka-TO'};
+const NUMT=Object.keys(TP).map(n=>V(num(+n),'',TP[n],n,{kind:'num',key:'num '+n}));
+
+/* ---------- question makers ---------- */
+const isLet=it=>it.kind==='letter';
+function distract(it,pool,n=3,field='e'){
+  const out=[],seen=new Set([it[field],it.e,lab(it)]);
+  for(const x of shuffle(pool)){if(out.length>=n)break;const v=field==='g'?lab(x):x[field];if(x.key===it.key||seen.has(v)||seen.has(x.e)||seen.has(lab(x)))continue;seen.add(v);seen.add(x.e);seen.add(lab(x));out.push(x)}
+  return out;
+}
+function choice(o){const opts=shuffle(o.opts.map((t,i)=>({t,c:i===0})));return{t:'choice',...o,opts:opts.map(x=>x.t),ans:opts.findIndex(x=>x.c)}}
+const Q={
+  ge(it,pool){const ds=distract(it,pool);return choice({label:isLet(it)?'What sound does this make?':'What does this mean?',big:lab(it),gr:1,say:it.say||lab(it),opts:[it.e,...ds.map(d=>d.e)],key:it.key,why:whyOf(it)})},
+  eg(it,pool){const ds=distract(it,pool);return choice({label:isLet(it)?'Which letters make this sound?':`How do you say this in Greek?`,big:it.e,opts:[lab(it),...ds.map(lab)],optsGr:1,sayAns:it.say||lab(it),key:it.key,why:whyOf(it)})},
+  listen(it,pool){if(!canListen())return Q.ge(it,pool);const ds=distract(it,pool);return choice({label:'Tap what you hear',listen:1,say:it.say||lab(it),opts:[lab(it),...ds.map(lab)],optsGr:1,key:it.key,why:whyOf(it)})},
+  type(it,pool){if(it.noType)return Q.eg(it,pool);const ans=[lab(it),it.g,...(it.alt||[]).flatMap(a=>[a,it.a?it.a+' '+a:a])];return{t:'type',label:'Write this in Greek',big:it.e,answers:ans,show:lab(it),sayAns:lab(it),key:it.key,why:whyOf(it),art:!!it.a}},
+  article(it){if(!it.a)return null;const pl=it.a==='οι'||it.a==='τα';const o=pl?['οι','τα']:['ο','η','το'];return{t:'choice',label:'Pick the article',big:'___ '+it.g,gr:1,say:lab(it),opts:o,ans:o.indexOf(it.a),optsGr:1,key:it.key,keep:1,why:`<b>${esc(lab(it))}</b>: ${esc(it.g)} is ${GEN[it.a]}. ${hintEnd(it)}`}},
+  stress(it){const sy=it.p.split('-');if(sy.length<2)return null;const low=sy.map(s=>s.toLowerCase());const vars=low.map((s,i)=>low.map((x,j)=>j===i?x.toUpperCase():x).join('-'));const right=it.p.split('-').map((s,i)=>s===s.toUpperCase()&&/[A-Z]/.test(s)?i:-1).find(i=>i>=0);if(right==null)return null;const others=shuffle(vars.filter((_,i)=>i!==right)).slice(0,3);return choice({label:'How do you read this?',big:it.g,gr:1,say:it.g,opts:[vars[right],...others],keep:1,why:`The accent mark sits on the stressed syllable: <b>${esc(it.p)}</b>.`})},
+  match(items){const seenE=new Set(),pairs=[];for(const it of shuffle(items)){if(pairs.length>=5)break;if(seenE.has(it.e)||seenE.has(lab(it)))continue;seenE.add(it.e);seenE.add(lab(it));pairs.push([lab(it),it.e,it.say||lab(it)])}return pairs.length>=3?{t:'match',label:'Match the pairs',pairs}:null}
+};
+const GEN={'ο':'masculine','η':'feminine','το':'neuter','οι':'plural (masculine or feminine)','τα':'neuter plural'};
+function hintEnd(it){const g=it.g;if(it.a==='ο'&&/(ος|ας|ης|ές|ούς)$/.test(g))return'Masculine nouns often end in -ος, -ας, -ης, -ές.';if(it.a==='η'&&/(α|η|ά)$/.test(g))return'Feminine nouns often end in -α or -η.';if(it.a==='το'&&/(ο|ι|ί|ό|μα)$/.test(g))return'Neuter nouns often end in -ο, -ι, -μα.';if(it.a==='τα')return'Neuter plurals take τα.';return'This one breaks the ending pattern, so learn it with its article.'}
+function whyOf(it){if(it.kind==='letter')return`<b>${esc(it.g)}</b> = ${esc(it.e)}${it.ex?` · as in <span lang="el">${esc(it.ex)}</span> (${esc(it.p)})`:` · name: <span lang="el">${esc(it.name)}</span>`}`;return`<b lang="el">${esc(lab(it))}</b> <span class="small">${esc(it.p)}</span> = ${esc(it.e)}${it.alt&&it.alt.length?` · also <span lang="el">${esc(it.alt.join(', '))}</span>`:''}`}
+const C=(label,big,opts,why,x={})=>choice({label,big,opts,why,gr:/[\u0370-\u03ff\u1f00-\u1fff]/.test(big)?1:0,say:/[\u0370-\u03ff\u1f00-\u1fff]/.test(big)?big:'',optsGr:/[\u0370-\u03ff]/.test(opts[0])?1:0,sayAns:/[\u0370-\u03ff]/.test(opts[0])?opts[0]:'',...x});
+const B=(en,gr,extra=[],why='')=>{const toks=gr.split(' ');const ex=extra.filter(w=>!toks.includes(w));return{t:'build',label:'Translate this sentence',big:en,tokens:toks,bank:shuffle([...toks,...ex]),sayAns:gr,why:why||`<b lang="el">${esc(gr)}</b>`}};
+const CJ=(frame,right,forms,en)=>C('Fill in the blank',frame,[right,...shuffle(forms.filter(f=>f!==right)).slice(0,3)],`<b lang="el">${esc(frame.replace('___',right))}</b> = ${esc(en)}`,{sayAns:frame.replace(/\(.*?\)\s*/,'').replace('___',right)});
+const T=(en,answers,why)=>({t:'type',label:'Write this in Greek',big:en,answers,show:answers[0],sayAns:answers[0],why:why||`<b lang="el">${esc(answers[0])}</b>`});
+const RD=(passage,q,opts,why)=>choice({label:'Read and answer',passage,big:q,opts,why,sayP:passage});
+
+function numChoice(n,lo=0,hi=100){const c=new Set([n]);const cand=shuffle([n+1,n-1,n+10,n-10,n+2,n-2,(n%10)*10+(n/10|0),n+11,n-11,n+5]).filter(x=>x>=lo&&x<=hi&&x!==n);for(const x of cand){if(c.size>=4)break;c.add(x)}return[...c]}
+const numQ={
+  toGr(n){const o=numChoice(n);return C('Pick the Greek for this number',String(n),o.map(num),`<b lang="el">${esc(num(n))}</b> = ${n}. Tens + units, as separate words.`,{sayAns:num(n)})},
+  fromGr(n){const o=numChoice(n);if(canListen())return choice({label:'Tap the number you hear',listen:1,say:num(n),opts:o.map(String),why:`<b lang="el">${esc(num(n))}</b> = ${n}`});return C('Which number is this?',num(n),o.map(String),`<b lang="el">${esc(num(n))}</b> = ${n}`)},
+  type(n){return T(String(n),[num(n)],`<b lang="el">${esc(num(n))}</b>. εφτά/επτά, οχτώ/οκτώ, εννιά/εννέα are all fine.`)},
+  sum(){const ops=[()=>{const a=2+Math.random()*40|0,b=2+Math.random()*40|0;return[`${a} + ${b}`,a+b]},()=>{const a=30+Math.random()*70|0,b=3+Math.random()*25|0;return[`${a} − ${b}`,a-b]},()=>{const a=2+Math.random()*8|0,b=2+Math.random()*9|0;return[`${a} × ${b}`,a*b]}];const[e,r]=pick(ops)();const o=numChoice(r,0,100);return C('Work it out, then pick the Greek',e+' = ?',o.map(num),`${e} = ${r} = <b lang="el">${esc(num(r))}</b>`,{sayAns:num(r)})}
+};
+const PL=[['ο άντρας','οι άντρες','οι άντροι','τα άντρα'],['η γυναίκα','οι γυναίκες','οι γυναίκοι','τα γυναίκα'],['το βιβλίο','τα βιβλία','οι βιβλίοι','τα βιβλίες'],['ο φίλος','οι φίλοι','οι φίλες','τα φίλα'],['η μητέρα','οι μητέρες','οι μητέροι','τα μητέρα'],['το σπίτι','τα σπίτια','οι σπίτες','τα σπίτα'],['το παιδί','τα παιδιά','οι παιδές','τα παιδά'],['ο πατέρας','οι πατέρες','οι πατέροι','οι πατέρας'],['η κόρη','οι κόρες','οι κόροι','τα κόρια'],['ο δρόμος','οι δρόμοι','οι δρόμες','τα δρόμα'],['ο καφές','οι καφέδες','οι καφές','οι καφοί'],['η πόλη','οι πόλεις','οι πόλες','οι πόλοι'],['ο μαθητής','οι μαθητές','οι μαθητοί','τα μαθητά'],['το νερό','τα νερά','οι νερές','τα νερία'],['ο άνθρωπος','οι άνθρωποι','οι άνθρωπες','τα άνθρωπα']];
+const PLWHY={'ος':'-ος → -οι','ας':'-ας → -ες','ης':'-ης → -ες','α':'-α → -ες','η':'-η → -ες','ο':'-ο → -α','ι':'-ι → -ια','ί':'-ί → -ιά','ιο':'-ιο → -ια'};
+function plWhy(s,p){if(s==='ο καφές')return'Irregular: ο καφές → οι καφέδες.';if(s==='η πόλη')return'Irregular: η πόλη → οι πόλεις.';const w=s.split(' ')[1];const end=/ιο$/.test(w)?'ιο':/ος$/.test(w)?'ος':/ας$/.test(w)?'ας':/ης$/.test(w)?'ης':w.slice(-1);return`${PLWHY[end]||''} · plural article ${p.startsWith('τα')?'τα (neuter)':'οι (masc./fem.)'}`}
+const POSS=[['μου','my'],['σου','your (sg.)'],['του','his'],['της','her'],['μας','our'],['σας','your (pl.)'],['τους','their']];
+const PN=[['ο','πατέρας','father'],['η','μητέρα','mother'],['ο','αδελφός','brother'],['η','αδελφή','sister'],['το','σπίτι','house'],['τα','παιδιά','children'],['οι','φίλοι','friends'],['η','γιαγιά','grandmother']];
+function possQ(){const[a,g,e]=pick(PN);const[pg,pe]=pick(POSS);const wrong=shuffle(POSS.filter(p=>p[0]!==pg)).slice(0,2).map(p=>`${a} ${g} ${p[0]}`);return C('Translate',`${pe} ${e}`,[`${a} ${g} ${pg}`,...wrong,`${pg} ${a} ${g}`],`<b lang="el">${a} ${g} ${pg}</b>. The possessive comes after the noun and the article stays.`)}
+
+/* ---------- units ---------- */
+const BE=['είμαι','είσαι','είναι','είμαστε','είστε'];
+const HAVE=['έχω','έχεις','έχει','έχουμε','έχετε','έχουν'];
+const UNITS=[
+{id:'u1',n:1,lvl:'A1',title:'Alphabet, greetings & to be',
+ culture:{t:'Φιλοξενία: love of the stranger',b:'<p>The Greek word for hospitality literally means "love of the stranger". Invited into a Greek home, you will almost always be offered food, a drink and something sweet, often a spoon sweet (γλυκό του κουταλιού), even on a short visit. Refusing outright seems odd; "thank you, just a little" is more natural.</p><p>Use <b>εσύ</b> with friends, peers and children and <b>εσείς</b> with elders and in formal settings. When in doubt with an older person, go formal.</p><p>Many Greeks celebrate their name day (γιορτή) more than their birthday. If your friend is Γιάννης, wish them <b>Χρόνια πολλά!</b> ("many years") on 7 January.</p>'},
+ lessons:[
+ {id:'u1l1',title:'Letters Α to Μ',sub:'The first 12 letters',items:L1,
+  note:'<p>Greek has 24 letters and very regular spelling: once you know them, you can read almost anything aloud.</p><p>Watch the false friends: <b>Β</b> is v, <b>Η</b> is ee. <b>Γ</b> is a soft throaty gh, but y before e and i sounds. <b>Δ</b> is th as in <i>this</i>; <b>Θ</b> is th as in <i>think</i>.</p>'},
+ {id:'u1l2',title:'Letters Ν to Ω',sub:'The last 12 letters',items:L2,
+  note:'<p><b>Ν</b> is n, <b>Ρ</b> is a lightly rolled r, <b>Χ</b> is kh as in Scottish <i>loch</i>, and <b>Υ</b> is ee.</p><p><b>η, ι, υ</b> all sound like ee, and <b>ο, ω</b> both sound like o. That makes reading easy and spelling harder.</p><p><b>σ</b> becomes <b>ς</b> at the end of a word.</p>'},
+ {id:'u1l3',title:'Combinations & stress',sub:'ου, αι, μπ, ντ and reading words',items:COMBOS.concat(READ),intro:4,practice:6,ex:5,
+  gen:()=>shuffle(READ).slice(0,5).map(Q.stress).filter(Boolean),
+  note:'<p>Some pairs make one sound: <b>ου</b> = oo, <b>αι</b> = e, <b>ει / οι</b> = ee, <b>αυ</b> = av/af, <b>ευ</b> = ev/ef.</p><p><b>μπ, ντ, γκ</b> are b, d, g at the start of a word and mb, nd, ng in the middle. <b>τσ</b> = ts, <b>τζ</b> = dz.</p><p>Every word of two or more syllables carries an accent mark. Always stress that syllable.</p>'},
+ {id:'u1l4',title:'Greetings',sub:'Hello, thanks, sorry',items:GREET,ex:4,
+  gen:()=>[C('9 a.m., you walk into a bakery. You say:','',['Καλημέρα','Καλησπέρα','Καληνύχτα'],'<b>Καλημέρα</b> is good morning. Καλησπέρα is for the afternoon and evening, Καληνύχτα for going to bed.'),
+   C('You meet your friend\'s grandmother for the first time:','',['Γεια σας','Γεια σου','Τα λέμε'],'<b>Γεια σας</b> is formal, the safe choice with older people. Γεια σου is for friends.'),
+   C('Someone says Ευχαριστώ. You reply:','',['Παρακαλώ','Συγγνώμη','Χάρηκα'],'<b>Παρακαλώ</b> means both please and you\'re welcome.'),
+   C('You ask a question and a Greek tilts their head slightly up. They mean:','',['No','Yes','Maybe'],'A small upward head tilt means <b>no</b> (όχι). It can look like a nod to foreigners.'),
+   C('It\'s 7 January and your friend is called Γιάννης. You say:','',['Χρόνια πολλά!','Καλημέρα!','Χάρηκα!'],'<b>Χρόνια πολλά!</b> ("many years") is the wish for a name day. St John\'s day is 7 January.'),
+   B('Good evening! Nice to meet you.','Καλησπέρα! Χάρηκα.',['Καλημέρα!','Ευχαριστώ.']),
+   B('Thank you, goodbye.','Ευχαριστώ, αντίο.',['Παρακαλώ,','Ναι,'])],
+  note:'<p><b>Γεια σου</b> is informal, for one person. <b>Γεια σας</b> is formal or for several people.</p><p><b>Παρακαλώ</b> means both please and you\'re welcome.</p><p><b>Ναι</b> (ne) means yes, <b>όχι</b> means no, and a small upward tilt of the head also means no.</p>'},
+ {id:'u1l5',title:'Nouns & articles',sub:'ο, η, το and when to use them',items:NOUNS,intro:4,practice:6,ex:6,
+  gen:()=>[...shuffle(NOUNS).slice(0,4).map(Q.article),
+   C('Pick the most natural "I am a girl"','',['Είμαι κορίτσι.','Είμαι το κορίτσι.','Είμαι η κορίτσι.'],'After είμαι, a noun that says what you are takes no article: <b>Είμαι κορίτσι</b>. Είμαι το κορίτσι means "I am <i>the</i> girl". Κορίτσι is neuter, so never η.'),
+   C('"Nikos is a friend."','',['Ο Νίκος είναι φίλος.','Νίκος είναι φίλος.','Ο Νίκος είναι ο φίλος.'],'Names take the article (<b>ο Νίκος</b>), but the category after είναι does not (<b>φίλος</b>).'),
+   C('"I am a student."','',['Είμαι φοιτητής.','Είμαι ο φοιτητής.','Είμαι ένας ο φοιτητής.'],'Jobs and roles after είμαι drop "a": <b>Είμαι φοιτητής</b>.'),
+   genderQ(NOUNS,'η'),genderQ(NOUNS,'το'),genderQ(NOUNS,'ο')],
+  note:'<p>Every noun has a gender, and "the" changes to match: <b>ο</b> (masculine), <b>η</b> (feminine), <b>το</b> (neuter).</p><p>Endings help: -ος, -ας, -ης, -ές usually masculine; -α, -η feminine; -ο, -ι, -μα neuter. Learn every noun with its article.</p><p><b>When to use "the":</b> for specific things, for names (<i>ο Νίκος</i>) and for things in general (<i>η ζωή</i>, life). After <b>είμαι</b>, a noun that says what you are takes no article: <i>Είμαι κορίτσι</i> = I am a girl.</p>'},
+ {id:'u1l6',title:'To be: είμαι',sub:'I am, you are, questions, δεν',items:[],ex:12,
+  gen:()=>[CJ('(εγώ) ___ φίλος.','είμαι',BE,'I am a friend.'),CJ('(εσύ) ___ από την Ελλάδα;','είσαι',BE,'Are you from Greece?'),CJ('(αυτή) ___ μητέρα.','είναι',BE,'She is a mother.'),CJ('(εμείς) ___ στην Αθήνα.','είμαστε',BE,'We are in Athens.'),CJ('(εσείς) ___ η μητέρα;','είστε',BE,'Are you (formal) the mother?'),CJ('(αυτοί) ___ παιδιά.','είναι',BE,'They are children.'),
+   T('we are',['είμαστε']),T('you are (sg.)',['είσαι']),
+   B('I am not Greek.','Δεν είμαι Έλληνας.',['είσαι','Ο']),B('Are you from Athens?','Είσαι από την Αθήνα;',['είμαι','το']),B('My name is Maria.','Με λένε Μαρία.',['είναι','η']),B('The coffee is not water.','Ο καφές δεν είναι νερό.',['το','είμαι']),B('Are you (formal) the mother?','Είστε η μητέρα;',['είσαι','ο']),B('The woman is a friend, but the man is not a friend.','Η γυναίκα είναι φίλη, αλλά ο άντρας δεν είναι φίλος.',['το']),
+   C('Which sentence is correct?','',['Δεν είμαι Έλληνας.','Είμαι δεν Έλληνας.','Δεν Έλληνας είμαι.'],'<b>δεν</b> goes right before the verb.'),C('Which sentence is correct?','',['Εγώ είμαι φίλος.','Εγώ είσαι φίλος.','Εγώ είναι φίλος.'],'εγώ → <b>είμαι</b>.'),C('Which sentence is correct?','',['Η θάλασσα είναι νερό.','Ο θάλασσα είναι νερό.','Το θάλασσα είναι νερό.'],'θάλασσα is feminine: <b>η θάλασσα</b>.'),C('"Are you Greek?" Yes, I am.','',['Ναι, είμαι.','Ναι, δεν είμαι.','Όχι, είμαι.'],'<b>Ναι, είμαι.</b> δεν would make it negative.'),
+   C('The neutral way to say "I am Nikos":','',['Είμαι ο Νίκος.','Εγώ είμαι ο Νίκος.','Εγώ ο Νίκος.'],'The ending -μαι already means "I". <b>Εγώ</b> adds emphasis or contrast: Εγώ είμαι ο Νίκος, εσύ είσαι ο Γιάννης.')],
+  note:'<table><tr><td>εγώ</td><td><b>είμαι</b></td><td>I am</td></tr><tr><td>εσύ</td><td><b>είσαι</b></td><td>you are</td></tr><tr><td>αυτός/ή/ό</td><td><b>είναι</b></td><td>he/she/it is</td></tr><tr><td>εμείς</td><td><b>είμαστε</b></td><td>we are</td></tr><tr><td>εσείς</td><td><b>είστε</b></td><td>you (pl./formal) are</td></tr><tr><td>αυτοί</td><td><b>είναι</b></td><td>they are</td></tr></table><p>The ending shows who, so pronouns are usually dropped: <i>Είμαι φοιτητής</i>. Add <i>εγώ</i> only for emphasis.</p><p>Questions keep the same word order and end with <b>;</b>, the Greek question mark. For negatives, put <b>δεν</b> right before the verb.</p>'},
+ {id:'u1l7',title:'Unit 1 checkpoint',sub:'Mixed review and a reading',check:1,intro:0,practice:8,ex:8,
+  gen:()=>{const P='Μαρία: Καλησπέρα! Με λένε Μαρία. Χάρηκα.\nΈλενα: Χάρηκα πολύ! Με λένε Έλενα. Είσαι από την Αθήνα;\nΜαρία: Όχι, δεν είμαι από την Αθήνα. Είμαι από τη Θεσσαλονίκη. Εσύ;\nΈλενα: Είμαι από την Αθήνα. Μιλάς αγγλικά;\nΜαρία: Ναι, λίγο.';return[RD(P,'Where is Έλενα from?',['Athens','Thessaloniki','America'],'<span lang="el">Είμαι από την Αθήνα.</span>'),RD(P,'Is Μαρία from Athens?',['No, from Thessaloniki','Yes','The text doesn\'t say'],'<span lang="el">Όχι, δεν είμαι από την Αθήνα. Είμαι από τη Θεσσαλονίκη.</span>'),RD(P,'Does Μαρία speak English?',['A little','Not at all','Very well'],'<span lang="el">Ναι, λίγο</span>: yes, a little.')]},
+  note:'<p>A mixed review of all of Unit 1, plus a short reading. Glossary: από = from, πολύ = very, λίγο = a little.</p>'}
+ ]},
+{id:'u2',n:2,lvl:'A1',title:'Nouns, plurals, numbers & family',
+ culture:{t:'Family, κουμπάροι & the evil eye',b:'<p>Family is the centre of social life. Extended families often live close by, and Sunday lunch with grandparents, aunts, uncles and cousins is a regular tradition.</p><p>Traditionally the first son is named after his paternal grandfather and the first daughter after her paternal grandmother, which is why so many cousins share a name.</p><p>The <b>κουμπάρος / κουμπάρα</b> is the best man or maid of honour, and the same bond links a child to their godparent (νονός / νονά). It is a lifelong, almost family-level tie.</p><p>Many Greeks believe praise or envy can bring bad luck, <b>το μάτι</b>. After complimenting a baby you may hear <b>φτου φτου φτου</b>, a symbolic spit against the evil eye, and the blue glass eye charm hangs in homes and cars.</p>'},
+ lessons:[
+ {id:'u2l1',title:'Soft γ and χ',sub:'γιατρός, χέρι, άνθρωπος',items:SOFT,intro:4,practice:5,ex:5,
+  gen:()=>[C('How is γ pronounced in γιατρός?','γιατρός',['y as in yes','gh (throaty)','g as in go'],'Before e and i sounds, γ softens to y. <b>γι</b> is a plain y: γιος, γιαγιά.'),C('How is χ pronounced in χέρι?','χέρι',['soft h as in huge','kh as in loch','ch as in church'],'Before e and i sounds, χ softens to an h as in <i>huge</i>.'),C('How is χ pronounced in χώρα?','χώρα',['kh as in loch','soft h as in huge','k as in sky'],'Before a, o and ou, χ stays a throaty kh.'),...shuffle(SOFT.filter(s=>s.p.includes('-'))).slice(0,3).map(Q.stress).filter(Boolean)],
+  note:'<p>Before the e and i sounds (ε, αι, ι, η, υ, ει, οι), <b>γ</b> softens to y (γιατρός, ya-TROS) and <b>χ</b> to a soft h as in <i>huge</i> (χέρι, HE-ree).</p><p>Before a, o and ou they stay throaty: γάτα (GHA-ta), χώρα (KHO-ra). <b>γι</b> is a plain y: γιος, γιαγιά.</p>'},
+ {id:'u2l2',title:'Family',sub:'η οικογένεια',items:FAM,intro:5,practice:7,ex:3,
+  gen:()=>shuffle(FAM).slice(0,3).map(Q.article),
+  note:'<p><b>η οικογένεια</b> = the family. You will also see <b>αδερφός / αδερφή</b>, spelled without λ; both are correct.</p><p><b>τα αδέλφια</b> means siblings, of any mix of genders.</p>'},
+ {id:'u2l3',title:'Numbers 0 to 20',sub:'μηδέν to είκοσι',items:NUM20,intro:5,practice:7,ex:4,
+  gen:()=>[C('Three women: ___ γυναίκες','',['τρεις','τρία','τρις'],'3 changes with gender: <b>τρεις</b> for masculine and feminine, τρία for neuter.'),C('Four books: ___ βιβλία','',['τέσσερα','τέσσερις','τέσσερες'],'βιβλία is neuter, so <b>τέσσερα</b>.'),C('One friend (m): ___ φίλος','',['ένας','ένα','μία'],'1 changes with gender: <b>ένας</b> (m), μία (f), ένα (n).'),C('Four friends (m): ___ φίλοι','',['τέσσερις','τέσσερα','τεσσάρων'],'φίλοι is masculine, so <b>τέσσερις</b>.'),C('One woman: ___ γυναίκα','',['μία','ένας','ένα'],'γυναίκα is feminine, so <b>μία</b> (or μια).')],
+  note:'<p>1, 3 and 4 change with gender: <b>ένας / μία / ένα</b>, <b>τρεις / τρία</b>, <b>τέσσερις / τέσσερα</b>. All the others stay the same.</p><p>εφτά / επτά, οχτώ / οκτώ and εννιά / εννέα are both correct; the first is more everyday.</p>'},
+ {id:'u2l4',title:'Numbers to 100',sub:'Tens, building numbers, arithmetic',items:NUMT,intro:3,practice:4,ex:10,
+  gen:()=>{const r=()=>21+Math.random()*79|0;return[numQ.toGr(r()),numQ.toGr(r()),numQ.fromGr(r()),numQ.fromGr(r()),numQ.type(r()),numQ.type(r()),numQ.sum(),numQ.sum(),numQ.sum(),numQ.toGr(r())]},
+  note:'<p>Tens plus units, written as separate words: 21 = <b>είκοσι ένα</b>, 45 = <b>σαράντα πέντε</b>, 99 = <b>ενενήντα εννιά</b>.</p><table><tr><td>30</td><td>τριάντα</td><td>70</td><td>εβδομήντα</td></tr><tr><td>40</td><td>σαράντα</td><td>80</td><td>ογδόντα</td></tr><tr><td>50</td><td>πενήντα</td><td>90</td><td>ενενήντα</td></tr><tr><td>60</td><td>εξήντα</td><td>100</td><td>εκατό</td></tr></table>'},
+ {id:'u2l5',title:'Plurals',sub:'οι φίλοι, τα παιδιά',items:[],ex:13,
+  gen:()=>{const s=shuffle(PL);return[...s.slice(0,6).map(([a,b,c,d])=>C('Make it plural',a,[b,c,d],`<b lang="el">${a} → ${b}</b>. ${plWhy(a,b)}`,{sayAns:b})),...s.slice(6,10).map(([a,b])=>{const o=shuffle(PL.filter(x=>x[0]!==a)).slice(0,2).map(x=>x[0]);return C('Back to singular',b,[a,...o],`<b lang="el">${b} → ${a}</b>`)}),...s.slice(10,13).map(([a,b])=>T('plural of '+a,[b],`<b lang="el">${b}</b>. ${plWhy(a,b)}`))]},
+  note:'<table><tr><th>Singular</th><th>Plural</th><th>Example</th></tr><tr><td>-ος</td><td>-οι</td><td>ο φίλος → οι φίλοι</td></tr><tr><td>-ας, -ης</td><td>-ες</td><td>ο πατέρας → οι πατέρες</td></tr><tr><td>-α, -η</td><td>-ες</td><td>η μητέρα → οι μητέρες</td></tr><tr><td>-ο</td><td>-α</td><td>το νερό → τα νερά</td></tr><tr><td>-ι</td><td>-ια</td><td>το παιδί → τα παιδιά</td></tr><tr><td>-ιο</td><td>-ια</td><td>το βιβλίο → τα βιβλία</td></tr></table><p>The plural article is <b>οι</b> for masculine and feminine, <b>τα</b> for neuter. Irregular: ο καφές → οι καφέδες, η πόλη → οι πόλεις.</p>'},
+ {id:'u2l6',title:'To have: έχω',sub:'έχω, έναν, τους',items:[],ex:12,
+  gen:()=>[CJ('(εγώ) ___ δύο αδέλφια.','έχω',HAVE,'I have two siblings.'),CJ('(εσύ) ___ ένα παιδί.','έχεις',HAVE,'You have a child.'),CJ('(αυτός) ___ μία κόρη.','έχει',HAVE,'He has a daughter.'),CJ('(εμείς) ___ ένα σπίτι.','έχουμε',HAVE,'We have a house.'),CJ('(εσείς) ___ αδέλφια;','έχετε',HAVE,'Do you (pl.) have siblings?'),CJ('(αυτοί) ___ τρία βιβλία.','έχουν',HAVE,'They have three books.'),
+   C('"I have a brother."','',['Έχω έναν αδελφό.','Έχω ένας αδελφός.','Έχω ένα αδελφό.'],'What you have goes into the accusative. Masculine changes: ένας αδελφός → <b>έναν αδελφό</b>.'),C('"I have two sons."','',['Έχω δύο γιους.','Έχω δύο γιοι.','Έχω δύο γιος.'],'Masculine plural object: οι γιοι → <b>τους γιους</b>.'),C('"Do you have a sister?"','',['Έχεις μία αδελφή;','Έχεις έναν αδελφή;','Έχεις μία αδελφό;'],'Feminine nouns look the same in the accusative: <b>μία αδελφή</b>.'),C('"I have friends."','',['Έχω φίλους.','Έχω φίλοι.','Έχω ένας φίλους.'],'There\'s no word for "some", and masculine plural objects end in -ους: <b>Έχω φίλους</b>.'),C('Which sentence is correct?','',['Δεν έχει αδελφή.','Έχει δεν αδελφή.','Δεν αδελφή έχει.'],'<b>δεν</b> goes right before the verb.'),C('Which sentence is correct?','',['Εμείς έχουμε δύο παιδιά.','Εμείς έχω δύο παιδιά.','Εμείς έχει δύο παιδιά.'],'εμείς → <b>έχουμε</b>.'),
+   B('I have a brother and a sister.','Έχω έναν αδελφό και μία αδελφή.',['ένας','αδελφός']),B('We don\'t have children.','Δεν έχουμε παιδιά.',['έχω','παιδί']),B('She doesn\'t have siblings.','Δεν έχει αδέλφια.',['έχεις','είναι']),T('they have',['έχουν'])],
+  note:'<table><tr><td>έχω</td><td>I have</td></tr><tr><td>έχεις</td><td>you have</td></tr><tr><td>έχει</td><td>he/she/it has</td></tr><tr><td>έχουμε</td><td>we have</td></tr><tr><td>έχετε</td><td>you (pl./formal) have</td></tr><tr><td>έχουν</td><td>they have</td></tr></table><p>The thing you have goes into the <b>accusative</b>. For now, only masculine nouns visibly change: <i>ένας αδελφός → έναν αδελφό</i>, <i>οι αδελφοί → τους αδελφούς</i>. Feminine and neuter look the same.</p><p>No word for "some": <i>Έχω φίλους</i> = I have friends.</p>'},
+ {id:'u2l7',title:'My, your & age',sub:'ο πατέρας μου, πόσο χρονών',items:[],ex:12,
+  gen:()=>{const a=()=>18+Math.random()*70|0;const ag=n=>{const o=numChoice(n,10,99);return C('Translate',`I am ${n} years old.`,o.map(x=>`Είμαι ${num(x)} χρονών.`),`<b lang="el">Είμαι ${esc(num(n))} χρονών.</b> Treat χρονών as a fixed phrase.`)};return[possQ(),possQ(),possQ(),possQ(),ag(a()),ag(a()),
+   C('"How many sisters do you have?"','',['Πόσες αδελφές έχεις;','Πόσους αδελφές έχεις;','Πόσα αδελφές έχεις;'],'Feminine plural → <b>πόσες</b>. Masculine → πόσους, neuter → πόσα.'),C('"How many brothers do you have?"','',['Πόσους αδελφούς έχεις;','Πόσες αδελφούς έχεις;','Πόσα αδελφούς έχεις;'],'Masculine plural → <b>πόσους</b>.'),C('"How many children do you have?"','',['Πόσα παιδιά έχεις;','Πόσους παιδιά έχεις;','Πόσες παιδιά έχεις;'],'παιδιά is neuter → <b>πόσα</b>.'),
+   B('How old are you?','Πόσο χρονών είσαι;',['είμαι','πόσα']),B('My grandmother has four grandchildren.','Η γιαγιά μου έχει τέσσερα εγγόνια.',['τέσσερις','σου']),B('Their friends have children.','Οι φίλοι τους έχουν παιδιά.',['της','έχει']),B('My father is fifty-eight years old.','Ο πατέρας μου είναι πενήντα οχτώ χρονών.',['σου','έχει'])]},
+  note:'<p>Possessives come <b>after</b> the noun, and the article stays in front: <i>ο πατέρας μου</i> = my father.</p><table><tr><td>μου</td><td>my</td><td>μας</td><td>our</td></tr><tr><td>σου</td><td>your</td><td>σας</td><td>your (pl./formal)</td></tr><tr><td>του</td><td>his, its</td><td>τους</td><td>their</td></tr><tr><td>της</td><td>her</td><td></td><td></td></tr></table><p><b>Πόσο χρονών είσαι;</b> How old are you? → <i>Είμαι είκοσι πέντε χρονών.</i></p><p>How many: <b>πόσα</b> (neuter), <b>πόσους</b> (masculine), <b>πόσες</b> (feminine).</p>'},
+ {id:'u2l8',title:'Unit 2 checkpoint',sub:'Mixed review and a reading',check:1,intro:0,practice:6,ex:10,
+  gen:()=>{const P='Με λένε Ελένη και είμαι είκοσι έξι χρονών. Έχω έναν αδελφό και δύο αδελφές. Ο πατέρας μου είναι πενήντα οχτώ χρονών και η μητέρα μου είναι πενήντα έξι. Η γιαγιά μου έχει τέσσερα εγγόνια. Δεν έχω παιδιά.';return[RD(P,'How many siblings does Ελένη have?',['Three','Two','Four'],'<span lang="el">έναν αδελφό και δύο αδελφές</span>: one brother and two sisters.'),RD(P,'How old is her mother?',['56','58','26'],'<span lang="el">η μητέρα μου είναι πενήντα έξι</span>'),RD(P,'Why does the grandmother have four grandchildren?',['Ελένη plus her three siblings','Ελένη has four children','Her brother has four children'],'Ελένη and her three siblings are the four εγγόνια.'),RD(P,'Does Ελένη have children?',['No','Yes, one','Yes, two'],'<span lang="el">Δεν έχω παιδιά.</span>')]},
+  note:'<p>A mixed review of all of Unit 2, plus a short reading. Glossary: εγγόνια = grandchildren.</p>'}
+ ]}
+];
+function genderQ(items,a){const right=pick(items.filter(i=>i.a===a));const others=['ο','η','το'].filter(x=>x!==a).map(x=>pick(items.filter(i=>i.a===x)));return C(`Which noun is ${GEN[a]}?`,'',[right.g,...others.map(o=>o.g)],`<b lang="el">${esc(lab(right))}</b> is ${GEN[a]}. ${others.map(o=>esc(lab(o))).join(', ')}.`)}
+const ROAD=[['Stage 1 · A1',[[3,'Present tense verbs, daily actions'],[4,'Accusative case, food and ordering'],[5,'Adjectives, colours, the home'],[6,'Time, days, months, weather, questions']]],['Stage 2 · A2',[[7,'Past tense (aorist)'],[8,'Future tense, plans, travel'],[9,'Genitive case, possession, shopping'],[10,'Prepositions, directions, the city'],[11,'Vocative, politeness, phone and social'],[12,'Imperfect tense, memories and habits']]],['Stage 3 · B1',[[13,'Subjunctive (να), wanting and needing'],[14,'Imperative, instructions, requests'],[15,'Comparatives and superlatives'],[16,'Object pronouns (με, σε, τον, την…)'],[17,'Relative clauses (που)'],[18,'Perfect tenses, life experiences']]],['Stage 4 · B2',[[19,'Passive voice'],[20,'Participles and gerunds'],[21,'Conditionals (αν… θα)'],[22,'Reported speech'],[23,'News and media reading'],[24,'Idioms and proverbs']]],['Stage 5 · C1',[[25,'Register and formal writing'],[26,'Literature and poetry'],[27,'Colloquial speech and slang'],[28,'Debate, nuance and opinion'],[29,'Fluency tasks']]]];
+
+const ITEMS={},ITEMU={};
+for(const u of UNITS)for(const l of u.lessons)for(const it of(l.items||[])){ITEMS[it.key]=it;ITEMU[it.key]=u}
+const LESSONS=UNITS.flatMap(u=>u.lessons.map(l=>({u,l})));
+
+/* ---------- build a lesson ---------- */
+function poolFor(it,items,u){const same=items.filter(x=>(x.kind||'w')===(it.kind||'w'));if(same.length>=4)return same;const uni=Object.values(ITEMS).filter(x=>ITEMU[x.key]===u&&(x.kind||'w')===(it.kind||'w'));return uni.length>=4?uni:Object.values(ITEMS).filter(x=>(x.kind||'w')===(it.kind||'w'))}
+function buildLesson(u,l){
+  const items=l.check?u.lessons.flatMap(x=>x.items||[]):(l.items||[]);
+  let extras=l.check?u.lessons.filter(x=>x.gen&&!x.check).flatMap(x=>x.gen()).concat(l.gen?l.gen():[]):(l.gen?l.gen():[]);
+  extras=extras.filter(Boolean);
+  const nIntro=l.intro??Math.min(5,items.length),nPrac=l.practice??Math.min(8,items.length),nEx=l.ex??6;
+  const v=shuffle(items),head=[],tail=[];
+  v.slice(0,nIntro).forEach(it=>head.push(Q.ge(it,poolFor(it,items,u))));
+  if(items.length>=4&&!l.check){const m=Q.match(v.slice(0,Math.max(nIntro,5)));if(m)head.push(m)}
+  const kinds=[Q.eg,Q.listen,Q.type,Q.ge,Q.eg,Q.type,Q.listen,Q.eg];
+  shuffle(items).slice(0,nPrac).forEach((it,i)=>tail.push(kinds[i%kinds.length](it,poolFor(it,items,u))));
+  if(l.check){const keep=extras.filter(q=>q.passage);const rest=shuffle(extras.filter(q=>!q.passage)).slice(0,Math.max(0,nEx-keep.length));tail.push(...rest);return head.concat(shuffle(tail),keep)}
+  tail.push(...shuffle(extras).slice(0,nEx));
+  return head.concat(shuffle(tail)).filter(Boolean);
+}
+function buildReview(keys){return keys.map(k=>{const it=ITEMS[k];if(!it)return null;const u=ITEMU[k];const pool=poolFor(it,Object.values(ITEMS).filter(x=>ITEMU[x.key]===u),u);const f=pick(it.noType?[Q.ge,Q.eg,Q.listen]:[Q.ge,Q.eg,Q.type,Q.type,Q.listen]);return f(it,pool)}).filter(Boolean)}
+
+/* ---------- state ---------- */
+const SK='kalimera.v1';
+let S;
+const fresh=()=>({xp:0,days:{},done:{},srs:{},goal:30,auto:true,acc:{c:0,t:0},start:today()});
+try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(SK)||'null')||{})}catch(e){S=fresh()}
+function save(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
+const INT=[0,1,2,4,8,16,35];
+function srsHit(key,ok){if(!key||!ITEMS[key])return;const r=S.srs[key]||{b:0,d:today(),w:0,n:0};r.n++;if(ok){r.b=Math.min(6,r.b+1);r.d=dayOff(INT[r.b])}else{r.b=1;r.w++;r.d=today()}S.srs[key]=r}
+const dueKeys=()=>Object.keys(S.srs).filter(k=>ITEMS[k]&&S.srs[k].d<=today()).sort((a,b)=>S.srs[a].d<S.srs[b].d?-1:1);
+function streak(){let n=0,d=new Date();if(!(S.days[today()]>0))d.setDate(d.getDate()-1);while(S.days[dstr(d)]>0){n++;d.setDate(d.getDate()-1)}return n}
+const nextLesson=()=>LESSONS.find(x=>!S.done[x.l.id])||LESSONS[LESSONS.length-1];
+
+/* ---------- views ---------- */
+let cur='learn';
+const view=$('#view');
+function greeting(){const h=new Date().getHours();return h>=5&&h<13?'Καλημέρα!':h<21&&h>=13?'Καλησπέρα!':'Καληνύχτα!'}
+const ISLE='<svg class="isle" viewBox="0 0 400 120" aria-hidden="true"><circle cx="338" cy="30" r="16" fill="#ffd34d"/><path d="M0 92 C60 70 120 62 190 66 S320 76 400 70 V120 H0z" fill="rgb(255 255 255/.12)"/><g fill="#fff"><rect x="40" y="58" width="46" height="34"/><rect x="92" y="48" width="38" height="44"/><rect x="136" y="62" width="54" height="30"/><rect x="198" y="52" width="40" height="40"/><rect x="244" y="64" width="50" height="28"/><rect x="300" y="56" width="34" height="36"/></g><path d="M92 48a19 19 0 0 1 38 0z" fill="#4b8dff"/><path d="M198 52a20 20 0 0 1 40 0z" fill="#4b8dff"/><rect x="216" y="22" width="4" height="12" fill="#fff"/><rect x="212" y="26" width="12" height="3" fill="#fff"/><g fill="#0a4fb8"><rect x="50" y="68" width="8" height="10"/><rect x="68" y="68" width="8" height="10"/><rect x="105" y="64" width="12" height="28"/><rect x="146" y="70" width="8" height="9"/><rect x="164" y="70" width="8" height="9"/><rect x="212" y="66" width="12" height="26"/><rect x="256" y="72" width="8" height="9"/><rect x="274" y="72" width="8" height="9"/><rect x="311" y="66" width="12" height="10"/></g><rect x="0" y="92" width="400" height="28" fill="#0846a6"/><path d="M20 103h30M90 110h40M170 102h24M240 109h40M320 103h30" stroke="rgb(255 255 255/.45)" stroke-width="3" stroke-linecap="round"/></svg>';
+function vLearn(){
+  const nx=nextLesson(),due=dueKeys().length,xt=S.days[today()]||0,pct=Math.min(100,Math.round(xt/S.goal*100));
+  let h=`<section class="hero"><div><h1 lang="el">${greeting()}</h1><p>Next up: <b>${esc(nx.l.title)}</b> · Unit ${nx.u.n}</p></div>
+  <div><div class="goalrow"><span>Daily goal</span><span>${xt} / ${S.goal} XP</span></div><div class="goal"><i style="width:${pct}%"></i></div></div>
+  <div class="acts"><button class="btn" data-start="${nx.l.id}">${S.done[nx.l.id]?'Practise again':'Start lesson'}</button>${due?`<button class="btn rev" data-review="1">Review ${due}</button>`:''}</div>${ISLE}</section>`;
+  for(const u of UNITS){
+    h+=`<section class="unit"><div class="uhead"><small>Unit ${u.n} · ${u.lvl}</small><h2>${esc(u.title)}</h2></div><ol class="path">`;
+    u.lessons.forEach((l,i)=>{const st=S.done[l.id]||0,cls=st?'done':l.id===nx.l.id?'next':'';h+=`<li class="${cls}"><button class="les" data-intro="${l.id}"><span class="node">${st?'✓':i+1}</span><span><b>${esc(l.title)}</b><span>${esc(l.sub)}</span>${st?`<span class="stars" aria-label="${st} of 3 stars"> ${'★'.repeat(st)}${'☆'.repeat(3-st)}</span>`:''}</span></button></li>`});
+    h+=`</ol><details class="culture"><summary><small>Culture note</small><span lang="el">${esc(u.culture.t)}</span></summary>${u.culture.b}</details></section>`;
+  }
+  h+=`<section class="road"><div class="uhead" style="background:var(--card);color:var(--ink)"><small style="color:var(--pink)">The road to fluency</small><h2>Coming next</h2></div>`;
+  for(const[st,us]of ROAD){h+=`<h3>${st}</h3><ol>${us.map(([n,t])=>`<li class="${n===3?'soon':''}"><b>${n}</b>${esc(t)}${n===3?'<em>Next</em>':''}</li>`).join('')}</ol>`}
+  h+=`<p class="small" style="margin:16px 0">New units are added to the course one at a time.</p></section>`;
+  view.innerHTML=h;
+}
+function vReview(){
+  const due=dueKeys(),keys=Object.keys(S.srs).filter(k=>ITEMS[k]);
+  const weak=keys.filter(k=>S.srs[k].w>0).sort((a,b)=>S.srs[b].w-S.srs[a].w).slice(0,12);
+  let h=`<section class="sec"><h2>Review</h2><div class="stats"><div class="stat"><b>${due.length}</b><span>words due today</span></div><div class="stat"><b>${keys.length}</b><span>words learned</span></div></div>
+  <div class="panel"><p style="margin:0 0 12px">Words come back just before you'd forget them: after 1, 2, 4, 8, 16 and 35 days. Get one wrong and it starts again.</p><div class="row"><button class="btn" data-review="1" ${due.length?'':'disabled'}>Review ${due.length?due.length>15?'15 due words':due.length+' due word'+(due.length>1?'s':''):'(nothing due)'}</button><button class="btn alt" data-weak="1" ${weak.length?'':'disabled'}>Practise mistakes</button></div></div>`;
+  if(!keys.length){h+=`<p class="empty">Finish a lesson and its words will show up here.</p></section>`;view.innerHTML=h;return}
+  h+=`<div style="margin-top:18px"><input type="search" id="wsearch" placeholder="Search your words" aria-label="Search your words"></div><ul class="words" id="wlist"></ul></section>`;
+  view.innerHTML=h;
+  const draw=q=>{q=canon(q||'');$('#wlist').innerHTML=keys.filter(k=>!q||canon(lab(ITEMS[k])).includes(q)||ITEMS[k].e.toLowerCase().includes(q)).sort((a,b)=>S.srs[a].b-S.srs[b].b).map(k=>{const it=ITEMS[k],r=S.srs[k];return`<li><button data-say="${esc(it.say||lab(it))}"><b lang="el">${esc(lab(it))}</b><span>${esc(it.e)} · ${esc(it.p)}</span></button><div class="str" title="Strength ${r.b} of 6"><i style="width:${r.b/6*100}%"></i></div></li>`}).join('')};
+  draw('');$('#wsearch').addEventListener('input',e=>draw(e.target.value));
+}
+function vNotes(){
+  let h=`<section class="sec notes"><h2>Notes</h2>`;
+  for(const u of UNITS){h+=`<h3 style="margin:18px 0 4px">Unit ${u.n}: ${esc(u.title)}</h3>`;for(const l of u.lessons)h+=`<details><summary>${esc(l.title)}</summary>${l.note}</details>`;h+=`<details><summary>Culture: <span lang="el">${esc(u.culture.t)}</span></summary>${u.culture.b}</details>`}
+  h+=`<h3 style="margin:18px 0 4px">Habits that make fluency happen</h3><details open><summary>Six habits</summary><ul><li>30 minutes every day beats 3.5 hours on Sunday.</li><li>Speak out loud from day one; Greek pronunciation is very regular.</li><li>Let spaced repetition (the Review tab) handle your vocabulary.</li><li>Learn nouns with their article: ο καφές, not just καφές.</li><li>Listen constantly: Greek radio, podcasts, music, then films.</li><li>Find a conversation partner by the end of Stage 1.</li></ul></details></section>`;
+  view.innerHTML=h;
+}
+function vMe(){
+  const keys=Object.keys(S.srs).filter(k=>ITEMS[k]),mast=keys.filter(k=>S.srs[k].b>=4).length,acc=S.acc.t?Math.round(S.acc.c/S.acc.t*100):0,nd=Object.keys(S.done).length;
+  const wk=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[dstr(d),'SMTWTFS'[d.getDay()]]});const mx=Math.max(S.goal,...wk.map(([d])=>S.days[d]||0));
+  view.innerHTML=`<section class="sec"><h2>Progress</h2><div class="stats">
+  <div class="stat"><b>${streak()}</b><span>day streak</span></div><div class="stat"><b>${S.xp}</b><span>total XP</span></div>
+  <div class="stat"><b>${keys.length}</b><span>words learned · ${mast} strong</span></div><div class="stat"><b>${acc}%</b><span>first-try accuracy</span></div>
+  <div class="stat"><b>${nd}/${LESSONS.length}</b><span>lessons done</span></div><div class="stat"><b>${dueKeys().length}</b><span>due for review</span></div></div>
+  <div class="panel"><b>This week</b><div class="week">${wk.map(([d,n])=>`<div class="${d===today()?'t':''}"><i style="height:${(S.days[d]||0)/mx*90}%"></i>${n}</div>`).join('')}</div></div>
+  <div class="panel"><b>Daily goal</b><div class="seg" style="margin-top:10px">${[10,30,50,100].map(g=>`<button data-goal="${g}" aria-pressed="${S.goal===g}">${g} XP</button>`).join('')}</div></div>
+  <div class="panel"><b>Sound</b><p class="small" style="margin:4px 0 10px">${VOICE?`Greek voice: ${esc(VOICE.name)}`:'No Greek voice found on this device, so listening questions are skipped. On iPhone, add Greek under Settings › Accessibility › Spoken Content › Voices; on Android, install Greek in Google text-to-speech.'}</p><div class="seg"><button data-auto="1" aria-pressed="${S.auto}">Play answers aloud</button><button data-say="Καλημέρα! Τι κάνεις;">Test voice</button></div></div>
+  <div class="panel"><b>Backup</b><p class="small" style="margin:4px 0 10px">Progress is saved in this browser. Copy the code to move it to another phone or browser.</p><div class="row"><button class="btn alt" id="bcopy">Copy backup code</button></div><textarea id="bcode" rows="3" style="margin-top:10px" placeholder="Paste a backup code here" aria-label="Backup code"></textarea><div class="row" style="margin-top:10px"><button class="btn alt" id="brest">Restore from code</button><button class="btn alt" id="breset" style="margin-left:auto">Reset progress</button></div><p class="small" id="bmsg" role="status"></p></div></section>`;
+}
+function render(){({learn:vLearn,review:vReview,notes:vNotes,me:vMe})[cur]();document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===cur?'page':'false'));const d=dueKeys().length,bd=$('#due');bd.hidden=!d;bd.textContent=d>99?'99+':d;$('#streak').textContent=streak();$('#xptoday').textContent=S.days[today()]||0}
+
+/* ---------- sheet ---------- */
+const sheet=$('#sheet'),sbox=$('#sheetbox');
+function openSheet(html){sbox.innerHTML=html;sheet.hidden=false;const b=sbox.querySelector('.btn');b&&b.focus()}
+const closeSheet=()=>{sheet.hidden=true};
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+function intro(id){const x=LESSONS.find(y=>y.l.id===id);if(!x)return;openSheet(`<small>Unit ${x.u.n} · ${esc(x.u.title)}</small><h2>${esc(x.l.title)}</h2><div class="note">${x.l.note}</div><div class="row"><button class="btn alt" data-close="1">Not now</button><button class="btn" data-start="${id}">${S.done[id]?'Practise again':'Start'}</button></div>`)}
+
+/* ---------- lesson runner ---------- */
+const LS=$('#lesson'),QB=$('#qb'),LF=$('#lf');
+let R=null;
+function startLesson(id){const x=LESSONS.find(y=>y.l.id===id);if(!x)return;run({mode:'lesson',id,title:x.l.title,qs:buildLesson(x.u,x.l)})}
+function startReview(keys){keys=keys.slice(0,15);if(!keys.length)return;run({mode:'review',title:'Review',qs:buildReview(shuffle(keys))})}
+function run(o){closeSheet();R={...o,i:0,c:0,t:0,mist:[],seen:new Set()};R.q=R.qs.map(q=>({...q}));R.n=R.q.length;LS.hidden=false;document.body.style.overflow='hidden';show()}
+function prog(){$('#prog').style.width=Math.round(R.i/R.q.length*100)+'%'}
+function foot(label,dis){LF.className='lf';LF.innerHTML=`<button class="btn big" id="chk" ${dis?'disabled':''}>${label}</button>`}
+function sayBtns(t){return`<button class="say" data-say="${esc(t)}" aria-label="Play">${ICON_SAY}</button><button class="say sm slow" data-slow="${esc(t)}" aria-label="Play slowly">${ICON_SLOW}</button>`}
+function show(){
+  prog();const q=R.q[R.i];R.sel=null;R.lock=false;
+  let h=`<p class="qlabel">${esc(q.label)}</p>`;
+  if(q.passage)h+=`<div class="passage" lang="el">${esc(q.passage)}</div>`;
+  if(q.t==='choice'){
+    if(q.listen)h+=`<div class="listen">${sayBtns(q.say)}</div>`;
+    else if(q.big)h+=`<div class="big ${q.gr?'':'en'}" ${q.gr?'lang="el"':''}>${q.gr&&q.say?sayBtns(q.say):''}<span>${esc(q.big)}</span></div>`;
+    h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-opt="${i}" aria-pressed="false" ${q.optsGr?'lang="el"':''}><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>`;
+    if(q.listen)h+=`<button class="skip" id="nolisten">Can't listen now</button>`;
+    QB.innerHTML=h;foot('Check',1);
+    if(q.listen)setTimeout(()=>say(q.say),250);else if(q.gr&&q.say&&S.auto)setTimeout(()=>say(q.say),250);
+  }else if(q.t==='type'){
+    h+=`<div class="big en">${esc(q.big)}</div><input class="tin" id="tin" lang="el" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type in Greek"><button class="kbtog" id="kbtog" aria-expanded="false">αβγ Greek keypad</button><div id="kb"></div>`;
+    QB.innerHTML=h;foot('Check',1);const ti=$('#tin');ti.addEventListener('input',()=>{$('#chk').disabled=!ti.value.trim()});if(S.kb)toggleKb(true);else ti.focus();
+  }else if(q.t==='build'){
+    R.line=[];h+=`<div class="big en">${esc(q.big)}</div><div class="line" id="line" lang="el"></div><div class="bank" id="bank" lang="el">${q.bank.map((w,i)=>`<button class="tok" data-tok="${i}">${esc(w)}</button>`).join('')}</div>`;
+    QB.innerHTML=h;foot('Check',1);
+  }else if(q.t==='match'){
+    R.m={l:null,done:0,err:0};const L=shuffle(q.pairs.map((p,i)=>[p[0],i])),Rr=shuffle(q.pairs.map((p,i)=>[p[1],i]));
+    h+=`<div class="match">${L.map((x,k)=>`<button class="opt" lang="el" data-ml="${x[1]}" style="grid-column:1;grid-row:${k+1}">${esc(x[0])}</button>`).join('')}${Rr.map((x,k)=>`<button class="opt" data-mr="${x[1]}" style="grid-column:2;grid-row:${k+1}">${esc(x[0])}</button>`).join('')}</div>`;
+    QB.innerHTML=h;LF.innerHTML='';LF.className='lf';
+  }
+}
+const KB=[['ς','ε','ρ','τ','υ','θ','ι','ο','π'],['α','σ','δ','φ','γ','η','ξ','κ','λ'],['ζ','χ','ψ','ω','β','ν','μ',';']];
+const TONOS={'α':'ά','ε':'έ','η':'ή','ι':'ί','ο':'ό','υ':'ύ','ω':'ώ','ά':'α','έ':'ε','ή':'η','ί':'ι','ό':'ο','ύ':'υ','ώ':'ω','Α':'Ά','Ε':'Έ','Η':'Ή','Ι':'Ί','Ο':'Ό','Υ':'Ύ','Ω':'Ώ'};
+function toggleKb(on){const kb=$('#kb'),ti=$('#tin');if(!kb)return;S.kb=on;save();$('#kbtog').setAttribute('aria-expanded',on);ti.setAttribute('inputmode',on?'none':'text');kb.innerHTML=on?`<div class="kb">${KB.map(r=>`<div>${r.map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`).join('')}<div><button class="w" data-k="´" aria-label="Add accent">΄ accent</button><button class="w" data-k=" " style="max-width:140px">space</button><button class="w" data-k="⌫" aria-label="Delete">⌫</button></div></div>`:''}
+function kbPress(k){const ti=$('#tin');let v=ti.value;if(k==='⌫')v=v.slice(0,-1);else if(k==='´'){for(let i=v.length-1;i>=0;i--){if(TONOS[v[i]]){v=v.slice(0,i)+TONOS[v[i]]+v.slice(i+1);break}if(v[i]===' ')break}}else{if(k===' '&&v.endsWith('σ'))v=v.slice(0,-1)+'ς';if(v.endsWith('ς')&&k!==' '&&k!==';')v=v.slice(0,-1)+'σ';v+=k}ti.value=v;$('#chk').disabled=!v.trim()}
+
+function check(){
+  const q=R.q[R.i];if(R.lock)return;let ok=false,msg='';
+  if(q.t==='choice'){if(R.sel==null)return;ok=R.sel===q.ans;QB.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(i===q.ans)b.classList.add('good');else if(i===R.sel)b.classList.add('wrong')})}
+  else if(q.t==='type'){const v=$('#tin').value;if(!v.trim())return;if(/[a-z]/i.test(v)&&!/[\u0370-\u03ff\u1f00-\u1fff]/.test(v)){msg='Use Greek letters: tap <b>αβγ Greek keypad</b> or switch your phone keyboard to Greek.'}const sv=soft(v),cv=canon(v);if(q.answers.some(a=>soft(a)===sv))ok=true;else if(q.answers.some(a=>canon(a)===cv)){ok=true;msg=`Watch the accent: <b lang="el">${esc(q.show)}</b>`}if(ok&&q.art&&!/\s/.test(v.trim())&&!msg)msg=`Tip: learn it with its article, <b lang="el">${esc(q.show)}</b>.`;$('#tin').disabled=true}
+  else if(q.t==='build'){if(!R.line.length)return;const got=R.line.map(i=>q.bank[i]).join(' ');ok=canon(got)===canon(q.tokens.join(' '))}
+  feedback(ok,msg);
+}
+function feedback(ok,msg){
+  const q=R.q[R.i];R.lock=true;
+  if(!q.retry){R.t++;if(ok)R.c++;else R.mist.push(q);if(q.key)srsHit(q.key,ok)}
+  if(!ok&&!q.retry&&q.t!=='match')R.q.push({...q,retry:1,opts:q.opts,ans:q.ans});
+  if(q.key)R.seen.add(q.key);
+  const right=q.t==='choice'?q.opts[q.ans]:q.t==='type'?q.show:q.t==='build'?q.tokens.join(' '):'';
+  if(S.auto&&(q.sayAns||(q.t==='choice'&&q.optsGr)))say(q.sayAns||right);
+  LF.className='lf fb '+(ok?'ok':'bad');
+  LF.innerHTML=`<div class="fbwrap"><h3>${ok?'Σωστά! Correct':'Not quite'}</h3>${!ok&&right?`<p class="ans">Answer: <span ${/[\u0370-\u03ff]/.test(right)?'lang="el"':''}>${esc(right)}</span></p>`:''}${msg?`<p>${msg}</p>`:''}${q.why?`<p>${q.why}</p>`:''}<button class="btn big" id="cont">Continue</button></div>`;
+  $('#cont').focus();
+}
+function next(){R.i++;if(R.i>=R.q.length)finish();else show()}
+function finish(){
+  const lesson=R.mode==='lesson',acc=R.t?R.c/R.t:1,stars=acc>=.9?3:acc>=.7?2:1;
+  const xp=lesson?R.c*10+10:R.c*5+5;
+  S.xp+=xp;S.days[today()]=(S.days[today()]||0)+xp;S.acc.c+=R.c;S.acc.t+=R.t;
+  if(lesson){S.done[R.id]=Math.max(S.done[R.id]||0,stars);for(const k of R.seen)if(!S.srs[k])srsHit(k,true)}
+  save();prog();$('#prog').style.width='100%';
+  const nx=nextLesson();
+  QB.innerHTML=`<div class="res"><div class="bigstars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><h2 lang="el">${stars===3?'Μπράβο!':stars===2?'Πολύ καλά!':'Καλή αρχή!'}</h2><p>${esc(R.title)} complete</p>
+  <div class="stats"><div class="stat"><b>+${xp}</b><span>XP</span></div><div class="stat"><b>${Math.round(acc*100)}%</b><span>first try</span></div></div>
+  ${R.mist.length?`<h3 style="text-align:left;margin-bottom:8px">Look these over</h3><ul class="mist">${R.mist.filter(q=>q.t!=='match').map(q=>`<li>${q.why||esc(q.big)}</li>`).join('')}</ul>`:''}</div>`;
+  LF.className='lf';LF.innerHTML=`<div class="row">${lesson&&nx.l.id!==R.id&&!S.done[nx.l.id]?`<button class="btn alt" id="done" style="flex:1">Done</button><button class="btn" data-start="${nx.l.id}" style="flex:1">Next lesson</button>`:`<button class="btn big" id="done">Done</button>`}</div>`;
+  R.finished=1;
+}
+function closeLesson(){LS.hidden=true;document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}R=null;render();window.scrollTo(0,0)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.tab){cur=d.tab;render();window.scrollTo(0,0);return}
+  if(d.say!=null){say(d.say);return}if(d.slow!=null){say(d.slow,1);return}
+  if(d.intro){intro(d.intro);return}
+  if(d.start){if(R)LS.hidden=true;startLesson(d.start);return}
+  if(d.close){closeSheet();return}
+  if(d.review){startReview(dueKeys());return}
+  if(d.weak){const k=Object.keys(S.srs).filter(k=>ITEMS[k]&&S.srs[k].w>0).sort((a,b)=>S.srs[b].w-S.srs[a].w).slice(0,10);startReview(k);return}
+  if(d.goal){S.goal=+d.goal;save();render();return}
+  if(d.auto){S.auto=!S.auto;save();render();return}
+  if(t.id==='quit'){if(!R||R.finished){closeLesson();return}openSheet(`<h2>Quit this lesson?</h2><p>You'll lose this lesson's progress.</p><div class="row"><button class="btn alt" data-close="1">Keep going</button><button class="btn" id="reallyquit" style="background:var(--bad)">Quit</button></div>`);return}
+  if(t.id==='reallyquit'){closeSheet();closeLesson();return}
+  if(t.id==='done'){closeLesson();return}
+  if(t.id==='chk'){check();return}
+  if(t.id==='cont'){next();return}
+  if(t.id==='kbtog'){toggleKb(!S.kb);return}
+  if(d.k){kbPress(d.k);return}
+  if(t.id==='nolisten'){S.noListen=Date.now()+15*60e3;save();const q=R.q[R.i];q.listen=0;q.gr=1;q.big=q.say;q.label='What does this say?';show();return}
+  if(!R||R.lock)return;
+  const q=R.q[R.i];
+  if(d.opt!=null){R.sel=+d.opt;QB.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b===t));$('#chk').disabled=false;if(q.optsGr&&S.auto)say(q.opts[R.sel]);return}
+  if(d.tok!=null){const i=+d.tok;if(t.parentElement.id==='bank'){if(t.classList.contains('gone'))return;R.line.push(i);t.classList.add('gone')}else{R.line=R.line.filter(x=>x!==i);QB.querySelector(`#bank [data-tok="${i}"]`).classList.remove('gone')}$('#line').innerHTML=R.line.map(x=>`<button class="tok" data-tok="${x}">${esc(q.bank[x])}</button>`).join('');$('#chk').disabled=!R.line.length;return}
+  if(d.ml!=null){if(t.classList.contains('used'))return;R.m.l=+d.ml;QB.querySelectorAll('[data-ml]').forEach(b=>b.setAttribute('aria-pressed',b===t));say(q.pairs[+d.ml][2]);return}
+  if(d.mr!=null){if(t.classList.contains('used')||R.m.l==null)return;const L=QB.querySelector(`[data-ml="${R.m.l}"]`);if(+d.mr===R.m.l){L.classList.add('used');t.classList.add('used');L.setAttribute('aria-pressed','false');R.m.l=null;if(++R.m.done===q.pairs.length)feedback(R.m.err<=1,R.m.err?`${R.m.err} wrong match${R.m.err>1?'es':''}.`:'')}else{R.m.err++;[L,t].forEach(b=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')})}return}
+});
+document.addEventListener('click',e=>{const t=e.target.closest('#bcopy,#brest,#breset');if(!t)return;const m=$('#bmsg');
+  if(t.id==='bcopy'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#bcode').value=code;try{navigator.clipboard.writeText(code).then(()=>m.textContent='Copied. Paste it into the app on your other device.',()=>m.textContent='Select the code above and copy it.')}catch(x){m.textContent='Select the code above and copy it.'}}
+  if(t.id==='brest'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#bcode').value.trim()))));if(typeof o.xp!=='number'||!o.srs)throw 0;S=Object.assign(fresh(),o);save();render();$('#bmsg').textContent='Progress restored.'}catch(x){m.textContent='That code didn\'t work. Check you copied all of it.'}}
+  if(t.id==='breset'){if(t.dataset.arm){S=fresh();save();render();$('#bmsg').textContent='Progress reset.'}else{t.dataset.arm=1;t.textContent='Tap again to reset';t.style.background='var(--bad)';t.style.color='#fff'}}
+});
+document.addEventListener('keydown',e=>{if(!R||LS.hidden||!sheet.hidden)return;const q=R.q[R.i];
+  if(e.key==='Enter'){e.preventDefault();if(R.finished){closeLesson();return}if(R.lock&&$('#cont'))next();else if($('#chk')&&!$('#chk').disabled)check();return}
+  if(!R.lock&&q&&q.t==='choice'&&/^[1-9]$/.test(e.key)&&document.activeElement.tagName!=='INPUT'){const b=QB.querySelector(`[data-opt="${+e.key-1}"]`);b&&b.click()}
+});
+
+window.__K={UNITS,LESSONS,buildLesson,buildReview,ITEMS,canon,soft,num,get R(){return R},get S(){return S}};
+render();
+}
+</script>
+</body>
+</html>
